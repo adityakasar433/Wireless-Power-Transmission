@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Notes: Wireless Power Transmission | Aditya Kasar</title>
+  <meta name="description" content="Lab notebook for a battery-powered slayer-exciter coil that lights an LED with no wires attached. A Team Tech Titans project, documented by Aditya Kasar.">
+  <meta name="theme-color" content="#07090f">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Field Notes: Wireless Power Transmission">
+  <meta property="og:description" content="One transistor, two coils, a 9 V battery and an LED that lights up with no wires attached.">
+  <meta property="og:image" content="media/photos/coil-top.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- ============ SIDE RAIL ============ -->
+<aside class="rail" id="rail">
+  <a class="rail-logo" href="#top" aria-label="Back to top">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M8 20c3-8 6-8 9 0s6 8 9 0 6-8 9 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+  </a>
+  <nav class="rail-nav" aria-label="Sections">
+    <a href="#top" data-label="Start"><span>00</span></a>
+    <a href="#signal" data-label="Signal chain"><span>01</span></a>
+    <a href="#physics" data-label="Physics"><span>02</span></a>
+    <a href="#circuit" data-label="Schematic"><span>03</span></a>
+    <a href="#build" data-label="Build"><span>04</span></a>
+    <a href="#proof" data-label="Proof"><span>05</span></a>
+    <a href="#world" data-label="In the wild"><span>06</span></a>
+    <a href="#crew" data-label="Crew"><span>07</span></a>
+  </nav>
+  <div class="rail-status" aria-hidden="true"><i></i>ONLINE</div>
+</aside>
+
+<button class="mobile-menu" id="mobileMenu" aria-label="Open sections menu" aria-expanded="false">
+  <span></span><span></span>
+</button>
+
+<main>
+
+<!-- ============ 00 · HERO ============ -->
+<section class="hero" id="top">
+  <canvas id="fieldCanvas" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="kicker mono">FIELD NOTES / WPT-01 / TEAM TECH TITANS</p>
+    <h1>
+      <span class="line">No wires.</span>
+      <span class="line">Still <em>glowing</em>.</span>
+    </h1>
+    <p class="hero-text">
+      A 9&nbsp;V battery and a single transistor pump energy into a tall, hand-wound copper coil.
+      The coil fills the space around it with a fast-changing magnetic field, and an LED that
+      isn't connected to anything picks that energy up and lights.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-solid" href="#proof">▶ Watch it work</a>
+      <a class="btn btn-ghost" href="#signal">Trace the energy ↓</a>
+    </div>
+  </div>
+
+  <div class="readout mono" aria-label="Key figures">
+    <div><b>9 V</b><span>supply</span></div>
+    <div><b>1×</b><span>NPN switch</span></div>
+    <div><b>2</b><span>coils</span></div>
+    <div><b class="glow">0</b><span>wires to load</span></div>
+  </div>
+
+  <figure class="hero-photo">
+    <img src="media/photos/coil-top.jpg" alt="Top view of the model: copper secondary coil wrapped by a yellow primary loop, next to a small transistor board on a black base" width="1050" height="1400">
+    <figcaption class="mono">SPECIMEN · actual build</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 01 · SIGNAL CHAIN ============ -->
+<section class="block" id="signal">
+  <header class="block-head">
+    <span class="idx mono">01</span>
+    <div>
+      <h2>Signal chain</h2>
+      <p>Energy changes form four times between the battery and the LED. Select a stage to read about it.</p>
+    </div>
+  </header>
+
+  <div class="chain" role="tablist" aria-label="Energy stages">
+    <button class="stage is-on" role="tab" aria-selected="true" data-stage="0">
+      <span class="stage-n mono">A</span><span class="stage-t">Battery</span><span class="stage-f mono">DC</span>
+    </button>
+    <span class="wire" aria-hidden="true"></span>
+    <button class="stage" role="tab" aria-selected="false" data-stage="1">
+      <span class="stage-n mono">B</span><span class="stage-t">Transistor</span><span class="stage-f mono">pulses</span>
+    </button>
+    <span class="wire" aria-hidden="true"></span>
+    <button class="stage" role="tab" aria-selected="false" data-stage="2">
+      <span class="stage-n mono">C</span><span class="stage-t">Primary</span><span class="stage-f mono">current → B-field</span>
+    </button>
+    <span class="wire" aria-hidden="true"></span>
+    <button class="stage" role="tab" aria-selected="false" data-stage="3">
+      <span class="stage-n mono">D</span><span class="stage-t">Secondary</span><span class="stage-f mono">resonance</span>
+    </button>
+    <span class="wire wire-air" aria-hidden="true"></span>
+    <button class="stage" role="tab" aria-selected="false" data-stage="4">
+      <span class="stage-n mono">E</span><span class="stage-t">Free LED</span><span class="stage-f mono">light</span>
+    </button>
+  </div>
+
+  <div class="stage-panel" id="stagePanel" role="tabpanel" aria-live="polite">
+    <h3 id="stageTitle">A · The battery</h3>
+    <p id="stageBody">A plain 9 V battery provides steady direct current. Nothing flows until the push button is held down, so the coil only runs while someone is pressing it.</p>
+  </div>
+</section>
+
+<!-- ============ 02 · PHYSICS ============ -->
+<section class="block" id="physics">
+  <header class="block-head">
+    <span class="idx mono">02</span>
+    <div>
+      <h2>The physics, minus the hand-waving</h2>
+      <p>Two ideas explain everything this model does.</p>
+    </div>
+  </header>
+
+  <div class="physics">
+    <article class="eq-card">
+      <p class="mono tag">LAW // FARADAY + LENZ</p>
+      <div class="eq" aria-label="EMF equals minus N times d Phi over d t">
+        ε = −N <span class="frac"><span>dΦ</span><span>dt</span></span>
+      </div>
+      <p>
+        When the magnetic flux <i>Φ</i> through a coil of <i>N</i> turns changes, a voltage <i>ε</i> appears across it.
+        A steady field does nothing. Only change does, and the faster the change, the higher the voltage.
+        The transistor switches the primary current on and off very quickly, so the flux keeps changing.
+      </p>
+      <p class="aside">The minus sign means the induced voltage always pushes back against the change that caused it.</p>
+    </article>
+
+    <article class="eq-card">
+      <p class="mono tag">LAW // LC RESONANCE</p>
+      <div class="eq" aria-label="f zero equals one over two pi root L C">
+        f<sub>0</sub> = <span class="frac"><span>1</span><span>2π√(LC)</span></span>
+      </div>
+      <p>
+        A long coil has inductance <i>L</i>, and its closely packed turns also form a small capacitance <i>C</i>.
+        Together they have a natural frequency. When the coil is driven at that frequency, energy builds up
+        with every cycle, a bit like pushing a swing at the right moment.
+      </p>
+    </article>
+
+    <article class="calc" aria-labelledby="calcTitle">
+      <p class="mono tag">TRY IT // RESONANCE CALCULATOR</p>
+      <h3 id="calcTitle">Tune a coil</h3>
+      <label class="slider">
+        <span>Inductance <b class="mono" id="lOut">5.0 mH</b></span>
+        <input type="range" id="lIn" min="0.5" max="20" step="0.1" value="5">
+      </label>
+      <label class="slider">
+        <span>Self-capacitance <b class="mono" id="cOut">10 pF</b></span>
+        <input type="range" id="cIn" min="2" max="40" step="0.5" value="10">
+      </label>
+      <div class="calc-out">
+        <span class="mono">f₀ ≈</span>
+        <output id="fOut" class="mono">712 kHz</output>
+      </div>
+      <svg class="scope" id="scope" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
+        <path id="scopeTrace" d="" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <p class="aside">These are illustrative values. More turns raise <i>L</i> and lower the frequency.</p>
+    </article>
+  </div>
+
+  <ol class="loop">
+    <li><b>Kick-start.</b> Pressing the button lets a small current through the base resistor, and the transistor starts to conduct.</li>
+    <li><b>Field builds.</b> Collector current rushes through the few thick turns of the primary, and a magnetic field grows into the secondary.</li>
+    <li><b>Feedback flips it.</b> The secondary is wired back to the transistor's base. The voltage it picks up turns the transistor off, the field collapses, and the swing reverses.</li>
+    <li><b>Repeat, fast.</b> The on-off cycle keeps itself going at the coil's resonant frequency for as long as the button is held. No signal generator is needed.</li>
+  </ol>
+</section>
+
+<!-- ============ 03 · CIRCUIT ============ -->
+<section class="block" id="circuit">
+  <header class="block-head">
+    <span class="idx mono">03</span>
+    <div>
+      <h2>Interactive schematic</h2>
+      <p>The circuit is a single-transistor "slayer exciter". Hover over or tap any part to see what it does.</p>
+    </div>
+  </header>
+
+  <div class="schem-wrap">
+    <div class="schem-scroll">
+      <svg class="schem" viewBox="0 0 640 360" role="img" aria-label="Slayer exciter schematic with battery, push button, resistor, NPN transistor, LED, primary and secondary coils">
+        <!-- wires -->
+        <g class="w">
+          <path d="M60 190 V60 H100"/>
+          <path d="M150 60 H470 V90"/>
+          <path d="M320 60 V110"/>
+          <path d="M320 170 V230 H398"/>
+          <path d="M320 230 V255"/>
+          <path d="M320 295 V320"/>
+          <path d="M60 210 V320 H430 V258"/>
+          <path d="M470 160 V180 H430 V202"/>
+          <path d="M540 200 V280 H436 a6 6 0 0 0 -12 0 H360 V230"/>
+        </g>
+        <circle class="dot" cx="320" cy="60" r="4"/>
+        <circle class="dot" cx="320" cy="230" r="4"/>
+        <circle class="dot" cx="360" cy="230" r="4"/>
+        <circle class="dot" cx="320" cy="320" r="4"/>
+
+        <!-- B1 battery -->
+        <g class="part" data-part="B1" tabindex="0">
+          <rect class="hit" x="30" y="170" width="60" height="60"/>
+          <path d="M40 190 H80 M50 210 H70" class="sym thick"/>
+          <text x="92" y="196">B1</text><text x="92" y="214" class="val">9 V</text>
+        </g>
+        <!-- S1 switch -->
+        <g class="part" data-part="S1" tabindex="0">
+          <rect class="hit" x="95" y="30" width="60" height="45"/>
+          <circle cx="102" cy="60" r="3" class="sym"/><circle cx="148" cy="60" r="3" class="sym"/>
+          <path d="M100 48 H150 M125 48 V38" class="sym"/>
+          <text x="112" y="88">S1</text>
+        </g>
+        <!-- R1 resistor -->
+        <g class="part" data-part="R1" tabindex="0">
+          <rect class="hit" x="300" y="105" width="70" height="70"/>
+          <path d="M320 110 l-10 5 l20 10 l-20 10 l20 10 l-20 10 l20 10 l-10 5" class="sym"/>
+          <text x="338" y="136">R1</text><text x="338" y="154" class="val">10–22k</text>
+        </g>
+        <!-- D1 LED -->
+        <g class="part" data-part="D1" tabindex="0">
+          <rect class="hit" x="290" y="250" width="70" height="52"/>
+          <path d="M306 295 H334 L320 257 Z" class="sym fill-led"/>
+          <path d="M306 255 H334" class="sym thick"/>
+          <path d="M340 270 l10 -8 M344 280 l10 -8" class="sym rays"/>
+          <text x="262" y="280">D1</text>
+        </g>
+        <!-- Q1 transistor -->
+        <g class="part" data-part="Q1" tabindex="0">
+          <rect class="hit" x="380" y="196" width="66" height="68"/>
+          <circle cx="414" cy="230" r="28" class="sym"/>
+          <path d="M398 214 V246" class="sym thick"/>
+          <path d="M398 222 L430 202 M398 238 L430 258" class="sym"/>
+          <path d="M430 258 l-12 -1 l5 -9 z" class="sym fill"/>
+          <text x="448" y="236">Q1</text><text x="448" y="252" class="val">NPN</text>
+        </g>
+        <!-- L1 primary -->
+        <g class="part" data-part="L1" tabindex="0">
+          <rect class="hit" x="452" y="86" width="40" height="80"/>
+          <path d="M470 90 a12 11.7 0 0 1 0 23.3 a12 11.7 0 0 1 0 23.3 a12 11.7 0 0 1 0 23.4" class="sym thick"/>
+          <text x="440" y="106" text-anchor="end">L1</text><text x="440" y="122" text-anchor="end" class="val">2–3 t</text>
+        </g>
+        <!-- coupling -->
+        <path d="M504 82 V198 M510 82 V198" class="couple"/>
+        <!-- L2 secondary -->
+        <g class="part" data-part="L2" tabindex="0">
+          <rect class="hit" x="520" y="40" width="70" height="164"/>
+          <path d="M540 70 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13 a8 6.5 0 0 1 0 13" class="sym"/>
+          <path d="M540 70 V54" class="sym"/>
+          <circle cx="540" cy="50" r="4" class="sym"/>
+          <text x="562" y="120">L2</text><text x="562" y="138" class="val">~hundreds t</text>
+          <text x="552" y="44" class="val">open</text>
+        </g>
+        <text x="60" y="345" class="val">GND</text>
+      </svg>
+    </div>
+
+    <aside class="part-info" id="partInfo" aria-live="polite">
+      <p class="mono tag" id="piRef">SELECT A PART</p>
+      <h3 id="piName">Hover over the schematic</h3>
+      <p id="piBody">Each symbol is linked to a short explanation of what it does in the oscillator.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 04 · BUILD ============ -->
+<section class="block" id="build">
+  <header class="block-head">
+    <span class="idx mono">04</span>
+    <div>
+      <h2>How we built it</h2>
+      <p>Built at the college makerspace in four sessions, starting from a YouTube slayer-exciter tutorial.</p>
+    </div>
+  </header>
+
+  <div class="build-grid">
+    <div class="timeline">
+      <article class="tl-item">
+        <span class="tl-dot mono">I</span>
+        <h3>Wind the secondary</h3>
+        <p>We wound hundreds of turns of thin enamelled copper side by side along a tube and taped down both ends. This was the slowest and most important step.</p>
+        <p class="note mono">// gaps and overlaps weaken the field, so keep every turn tight</p>
+      </article>
+      <article class="tl-item">
+        <span class="tl-dot mono">II</span>
+        <h3>Solder the driver board</h3>
+        <p>The transistor, resistor, LED, push button and battery clip went onto a small copper board.</p>
+        <p class="note mono">// enamel insulates. Sand or burn it off the wire ends before you solder</p>
+      </article>
+      <article class="tl-item">
+        <span class="tl-dot mono">III</span>
+        <h3>Add the primary & mount</h3>
+        <p>A couple of turns of thick insulated wire went around the bottom of the secondary to form the primary, and then everything was fixed to the base board.</p>
+        <p class="note mono">// the closer the primary sits to the secondary's base, the better the coupling</p>
+      </article>
+      <article class="tl-item">
+        <span class="tl-dot mono">IV</span>
+        <h3>Power up</h3>
+        <p>We clipped in the battery and pressed the button. The onboard LED came on, and so did a loose LED held near the coil. It worked.</p>
+        <p class="note mono">// nothing happening? reverse the primary's two leads</p>
+      </article>
+    </div>
+
+    <div class="build-photos">
+      <img src="media/photos/workbench-soldering.jpg" alt="A team member soldering the driver board at a workstation" loading="lazy" width="960" height="1280">
+      <img src="media/photos/assembly-wiring.jpg" alt="Wiring the coils onto the black base board" loading="lazy" width="1050" height="1400">
+    </div>
+  </div>
+
+  <div class="bom">
+    <h3 class="sub">Bill of materials <span class="mono">// 10 items, all from a local electronics shop</span></h3>
+    <ul class="bom-grid">
+      <li><b>9 V battery</b><span>+ snap clip</span><em class="mono">×1</em></li>
+      <li><b>NPN transistor</b><span>2N2222 / BC547 / 2N3904</span><em class="mono">×1</em></li>
+      <li><b>Resistor</b><span>≈10–22 kΩ, base bias</span><em class="mono">×1–2</em></li>
+      <li><b>LED</b><span>5 mm red</span><em class="mono">×1</em></li>
+      <li><b>Push button</b><span>tactile, momentary</span><em class="mono">×1</em></li>
+      <li><b>Enamelled Cu wire</b><span>thin gauge, secondary</span><em class="mono">reel</em></li>
+      <li><b>Insulated wire</b><span>thick, primary</span><em class="mono">short</em></li>
+      <li><b>Coil former</b><span>PVC / card tube</span><em class="mono">×1</em></li>
+      <li><b>Copper board</b><span>small PCB / perf</span><em class="mono">×1</em></li>
+      <li><b>Base board</b><span>black-taped panel</span><em class="mono">×1</em></li>
+    </ul>
+    <p class="aside">The transistor and resistor values are the usual choices for this circuit. Other similar parts also work.</p>
+  </div>
+
+  <div class="debug">
+    <h3 class="sub">Fault finder <span class="mono">// symptom → fix</span></h3>
+    <details>
+      <summary>LED stays dark</summary>
+      <p>The feedback is probably in the wrong phase. Swap the two ends of the primary coil and try again.</p>
+    </details>
+    <details>
+      <summary>Transistor heats up fast</summary>
+      <p>Check the base resistor value and make sure the LED across base and emitter is the right way round. Press the button only in short bursts.</p>
+    </details>
+    <details>
+      <summary>Coil reads open on the multimeter</summary>
+      <p>Enamel is still on the wire ends. Scrape or burn it off, then solder again.</p>
+    </details>
+    <details>
+      <summary>Works, but the glow is faint</summary>
+      <p>Fit a fresh battery, tighten the secondary winding, and slide the primary down to the base of the secondary.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 05 · PROOF ============ -->
+<section class="block" id="proof">
+  <header class="block-head">
+    <span class="idx mono">05</span>
+    <div>
+      <h2>Proof it works</h2>
+      <p>The clip shows the most important part: an LED with no wires lighting up near the coil.</p>
+    </div>
+  </header>
+
+  <div class="proof">
+    <div class="video-frame">
+      <video controls preload="metadata" playsinline poster="media/photos/demo-still.jpg">
+        <source src="media/video/demo.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="media/video/demo.mp4">Download it instead</a>.
+      </video>
+    </div>
+    <ul class="checks">
+      <li><span class="mono">T+0</span> Button down. The board LED confirms the oscillator is running.</li>
+      <li><span class="mono">T+1</span> A separate LED, not connected to anything, approaches the coil.</li>
+      <li><span class="mono">T+2</span> It lights. That energy came through the air.</li>
+      <li class="dl"><a href="media/video/demo.mp4" download>↓ Download MP4 (8.6 MB)</a></li>
+    </ul>
+  </div>
+
+  <div class="strip" id="gallery">
+    <button class="shot" data-full="media/photos/coil-top.jpg" data-cap="Finished model, top view"><img src="media/photos/coil-top.jpg" alt="Finished model, top view" loading="lazy"></button>
+    <button class="shot" data-full="media/photos/coil-angle.jpg" data-cap="Board, primary loop and secondary coil"><img src="media/photos/coil-angle.jpg" alt="Board, primary loop and secondary coil from an angle" loading="lazy"></button>
+    <button class="shot" data-full="media/photos/demo-still.jpg" data-cap="Testing near the coil"><img src="media/photos/demo-still.jpg" alt="Testing an LED near the coil" loading="lazy"></button>
+    <button class="shot" data-full="media/photos/workbench-soldering.jpg" data-cap="Soldering the driver board"><img src="media/photos/workbench-soldering.jpg" alt="Soldering the driver board" loading="lazy"></button>
+    <button class="shot" data-full="media/photos/assembly-wiring.jpg" data-cap="Wiring the coils"><img src="media/photos/assembly-wiring.jpg" alt="Wiring the coils" loading="lazy"></button>
+    <button class="shot" data-full="media/photos/assembly-final.jpg" data-cap="Final assembly"><img src="media/photos/assembly-final.jpg" alt="Final assembly on the base board" loading="lazy"></button>
+  </div>
+</section>
+
+<!-- ============ 06 · IN THE WILD ============ -->
+<section class="block" id="world">
+  <header class="block-head">
+    <span class="idx mono">06</span>
+    <div>
+      <h2>Same trick, in the wild</h2>
+      <p>Cables are a weak point: plugs wear out, contacts corrode, and wires get in the way. Sealed and moving devices can do without them altogether.</p>
+    </div>
+  </header>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track mono">
+      QI PHONE PADS ✦ EV CHARGING PLATES ✦ PACEMAKERS ✦ ELECTRIC TOOTHBRUSHES ✦ SMARTWATCHES ✦ RFID / NFC CARDS ✦ ROBOT JOINTS ✦ AGVs ✦
+      QI PHONE PADS ✦ EV CHARGING PLATES ✦ PACEMAKERS ✦ ELECTRIC TOOTHBRUSHES ✦ SMARTWATCHES ✦ RFID / NFC CARDS ✦ ROBOT JOINTS ✦ AGVs ✦
+    </div>
+  </div>
+  <div class="world-grid">
+    <div><h3>Phones &amp; wearables</h3><p>Qi pads, watches and toothbrushes charge through a sealed, waterproof shell.</p></div>
+    <div><h3>Vehicles</h3><p>Ground plates charge EVs and buses without a plug or cable.</p></div>
+    <div><h3>Medicine</h3><p>Implants receive power through the skin, so no wire has to pass through it.</p></div>
+    <div><h3>Industry</h3><p>Rotating joints and guided vehicles get power without slip rings or trailing cables.</p></div>
+    <div><h3>ID &amp; payments</h3><p>RFID and NFC tags have no battery. The reader's field powers them.</p></div>
+  </div>
+</section>
+
+<!-- ============ 07 · CREW ============ -->
+<section class="block" id="crew">
+  <header class="block-head">
+    <span class="idx mono">07</span>
+    <div>
+      <h2>Crew</h2>
+      <p>Team Tech Titans: four students and one guide.</p>
+    </div>
+  </header>
+
+  <div class="crew">
+    <div class="guide">
+      <p class="mono tag">PROJECT GUIDE</p>
+      <h3>Kiran Wakchaure Sir</h3>
+      <p>Guided us from the first idea through the build to the final test.</p>
+    </div>
+    <ul class="members">
+      <li><span class="mono">TT-01</span>Sujal Mundhe</li>
+      <li class="me"><span class="mono">TT-02</span>Aditya Kasar <small class="mono">this site</small></li>
+      <li><span class="mono">TT-03</span>Rohit Revgade</li>
+      <li><span class="mono">TT-04</span>Swaham Gade</li>
+    </ul>
+  </div>
+
+  <div class="takeaways">
+    <h3 class="sub">What we learned <span class="mono">// git log --oneline</span></h3>
+    <ul class="log mono">
+      <li><i>a1f3c0e</i> faraday's law: only a changing field induces voltage</li>
+      <li><i>7b29d14</i> one transistor + feedback = a self-running oscillator</li>
+      <li><i>c48e9a2</i> resonance makes a small circuit produce a strong field</li>
+      <li><i>e05d7b1</i> winding a clean coil takes patience</li>
+      <li><i>3d9a6f8</i> soldering: tin, heat, flow, and get the enamel off first</li>
+      <li><i>91c2b5e</i> read the schematic, then build to it</li>
+      <li><i>5fa07c3</i> debug one variable at a time</li>
+      <li><i>0be4d26</i> write it all down and publish it</li>
+    </ul>
+  </div>
+
+  <blockquote class="verdict">
+    A battery, a transistor and two coils of wire were enough to move energy through open air.
+    Wireless chargers, EV pads and medical implants work on the same principle.
+  </blockquote>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div>
+    <p class="mono">WPT-01 · Team Tech Titans · Guide: Kiran Wakchaure Sir</p>
+    <p>Built at the makerspace. The circuit is based on a YouTube slayer-exciter tutorial.</p>
+  </div>
+  <div class="foot-r">
+    <p>Site designed &amp; written by <b>Aditya Kasar</b></p>
+    <p><a href="https://github.com/adityakasar433">github.com/adityakasar433</a></p>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close">✕</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <figure>
+    <img id="lbImg" src="" alt="">
+    <figcaption id="lbCap" class="mono"></figcaption>
+  </figure>
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo">›</button>
+</div>
+
+</body>
+</html>
