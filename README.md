@@ -1,6 +1,6 @@
-# ⚡ Field Notes: Wireless Power Transmission (WPT-01)
+# ? Field Notes: Wireless Power Transmission (WPT-01)
 
-**Live site:** https://adityakasar433.github.io/wireless-power-transmission/
+**Live site:** https://adityakasar433.github.io/Wireless-Power-Transmission/
 
 This is a single-page lab notebook for our **slayer-exciter** wireless power model. A 9 V battery, one NPN transistor and two hand-wound coils make an oscillating magnetic field that lights an LED with no wires attached.
 
